@@ -1,0 +1,25 @@
+# ScrollSnap Desktop — runtime dependencies (macOS-first)
+# Python 3.11+ recommended.
+
+# GUI toolkit (transparent overlay, editor canvas, menu-bar presence)
+PySide6==6.7.2
+
+# Fast full/region frame grabs
+mss==9.0.1
+
+# Core stitch algorithm
+opencv-python==4.10.0.84
+numpy==1.26.4
+
+# Image work
+Pillow==10.4.0
+
+# Auto-scroll input + global hotkeys
+pynput==1.7.7
+pyautogui==0.9.54
+
+# macOS-native window enumeration, per-window capture (Quartz),
+# and image clipboard (NSPasteboard). These wheels install only on macOS.
+pyobjc-core==10.3.1 ; sys_platform == "darwin"
+pyobjc-framework-Cocoa==10.3.1 ; sys_platform == "darwin"
+pyobjc-framework-Quartz==10.3.1 ; sys_platform == "darwin"

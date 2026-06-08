@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+*.png
+!assets/*.png
+.DS_Store
+build/
+dist/
+*.egg-info/
+.pytest_cache/
