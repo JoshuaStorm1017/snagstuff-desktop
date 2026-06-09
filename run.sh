@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ScrollSnap Desktop launcher. Creates the venv on first run, then launches.
+# SnagStuff Desktop launcher. Creates the venv on first run, then launches.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -13,4 +13,4 @@ if [ ! -d "$VENV" ]; then
   "$VENV/bin/python" -m pip install -r requirements.txt
 fi
 
-exec "$VENV/bin/python" -m scrollsnap
+exec "$VENV/bin/python" -m snagstuff

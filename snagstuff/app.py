@@ -1,4 +1,4 @@
-"""Application entry point.  Run with:  python -m scrollsnap"""
+"""Application entry point.  Run with:  python -m snagstuff"""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ def main() -> int:
     config.ensure_save_dir()
 
     app = QApplication(sys.argv)
-    app.setApplicationName("ScrollSnap Desktop")
+    app.setApplicationName("SnagStuff Desktop")
 
     from .ui.main_window import MainWindow
     from .ui.hotkeys import HotkeyManager

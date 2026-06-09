@@ -9,7 +9,7 @@ from dataclasses import dataclass, asdict, field
 from pathlib import Path
 from typing import Dict
 
-CONFIG_DIR = Path.home() / ".config" / "scrollsnap-desktop"
+CONFIG_DIR = Path.home() / ".config" / "snagstuff-desktop"
 CONFIG_PATH = CONFIG_DIR / "config.json"
 
 # On Windows/Linux there is no <cmd> key; pynput uses <ctrl> there. The pynput
@@ -19,7 +19,7 @@ _PRIMARY_MOD = "<cmd>" if sys.platform == "darwin" else "<ctrl>"
 
 
 def _default_save_dir() -> str:
-    pics = Path.home() / "Pictures" / "ScrollSnap"
+    pics = Path.home() / "Pictures" / "SnagStuff"
     return str(pics)
 
 

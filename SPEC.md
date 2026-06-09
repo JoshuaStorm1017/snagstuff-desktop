@@ -1,4 +1,4 @@
-# ScrollSnap Desktop — Spec (v1)
+# SnagStuff Desktop — Spec (v1)
 
 A **local Python desktop app** (macOS-first) that replaces Snagit's capture workflow for
 ANY application — not just web pages. The headline feature is **scrolling capture of any
@@ -75,8 +75,8 @@ stroke controls, select/move, **undo/redo**, delete. Export bakes annotations in
 
 ### 6. Output
 - **Copy to clipboard** (PNG, via NSPasteboard) — primary action.
-- **Save** as PNG with timestamped filename (`scrollsnap-YYYYMMDD-HHMMSS.png`) to a
-  configurable folder (default ~/Pictures/ScrollSnap or ~/Desktop).
+- **Save** as PNG with timestamped filename (`snagstuff-YYYYMMDD-HHMMSS.png`) to a
+  configurable folder (default ~/Pictures/SnagStuff or ~/Desktop).
 
 ### 7. Hotkeys (global, via pynput)
 Scrolling capture · region · window · full-screen — sensible mac defaults (document them;

@@ -15,7 +15,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from tests.test_stitch_simulation import make_tall_page, make_header
-from scrollsnap.capture.scrolling import (
+from snagstuff.capture.scrolling import (
     Region,
     ScrollCaptureSettings,
     auto_scroll_capture,

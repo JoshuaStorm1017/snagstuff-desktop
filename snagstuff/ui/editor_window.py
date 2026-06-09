@@ -50,7 +50,7 @@ class EditorWindow(QMainWindow):
     def __init__(self, image: QImage, config: AppConfig, parent=None):
         super().__init__(parent)
         self.config = config
-        self.setWindowTitle("ScrollSnap — Editor")
+        self.setWindowTitle("SnagStuff — Editor")
         self.resize(1000, 760)
 
         self.canvas = EditorCanvas(image)
@@ -169,7 +169,7 @@ class EditorWindow(QMainWindow):
             )
 
     def _timestamp_name(self) -> str:
-        return datetime.now().strftime("scrollsnap-%Y%m%d-%H%M%S.png")
+        return datetime.now().strftime("snagstuff-%Y%m%d-%H%M%S.png")
 
     def _save(self) -> None:
         arr = self._baked_ndarray()

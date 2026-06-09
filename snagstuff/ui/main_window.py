@@ -98,7 +98,7 @@ class MainWindow(QMainWindow):
     def __init__(self, config: AppConfig):
         super().__init__()
         self.config = config
-        self.setWindowTitle("ScrollSnap Desktop")
+        self.setWindowTitle("SnagStuff Desktop")
         self.resize(440, 540)
         self._overlay: Optional[RegionOverlay] = None
         self._editor: Optional[EditorWindow] = None
@@ -118,7 +118,7 @@ class MainWindow(QMainWindow):
         v.setContentsMargins(18, 18, 18, 18)
         v.setSpacing(10)
 
-        title = QLabel("ScrollSnap Desktop")
+        title = QLabel("SnagStuff Desktop")
         title.setStyleSheet("font-size:20px; font-weight:700; color:#fff;")
         v.addWidget(title)
         sub = QLabel("Local screen capture · scrolling stitch · annotate")

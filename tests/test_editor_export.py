@@ -26,9 +26,9 @@ from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QImage
 from PySide6.QtCore import QPointF, QRectF
 
-from scrollsnap.editor.editor import EditorCanvas
-from scrollsnap.editor.items import Annotation, Style, Tool
-from scrollsnap.imageutil import qimage_to_ndarray
+from snagstuff.editor.editor import EditorCanvas
+from snagstuff.editor.items import Annotation, Style, Tool
+from snagstuff.imageutil import qimage_to_ndarray
 
 _app = QApplication.instance() or QApplication([])
 

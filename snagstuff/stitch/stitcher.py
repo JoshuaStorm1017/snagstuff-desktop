@@ -1,5 +1,5 @@
 """
-ScrollSnap Desktop — scrolling-capture stitch engine.
+SnagStuff Desktop — scrolling-capture stitch engine.
 
 This is the core algorithm and the make-or-break piece of the whole app.
 
@@ -46,7 +46,7 @@ from typing import List, Optional
 import cv2
 import numpy as np
 
-log = logging.getLogger("scrollsnap.stitch")
+log = logging.getLogger("snagstuff.stitch")
 
 
 @dataclass

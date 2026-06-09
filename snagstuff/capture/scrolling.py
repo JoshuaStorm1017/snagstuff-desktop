@@ -1,6 +1,6 @@
 """Scrolling-capture orchestration.
 
-Two modes, both feeding the SAME proven stitch engine (scrollsnap.stitch):
+Two modes, both feeding the SAME proven stitch engine (snagstuff.stitch):
 
   * AUTO   — we own the scroll: move the mouse over the scroll point, send small
              wheel steps via pyautogui, grab a fixed region after each step, and

@@ -31,7 +31,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from scrollsnap.stitch.stitcher import ScrollStitcher, StitchConfig, detect_sticky_header
+from snagstuff.stitch.stitcher import ScrollStitcher, StitchConfig, detect_sticky_header
 
 
 # --------------------------------------------------------------------------- #
@@ -330,7 +330,7 @@ def test_header_detection_unit():
 
 
 if __name__ == "__main__":
-    print("ScrollSnap stitch simulation harness")
+    print("SnagStuff stitch simulation harness")
     print("=" * 60)
     all_results = []
     failures = []

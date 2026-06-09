@@ -1,6 +1,6 @@
 """Cross-platform OS glue — the clean abstraction layer.
 
-ScrollSnap's core (stitch engine, mss screen/region grabs, cv2/numpy, PySide6,
+SnagStuff's core (stitch engine, mss screen/region grabs, cv2/numpy, PySide6,
 pynput, pyautogui) is already portable. A handful of capabilities are
 OS-specific, and they all live behind THIS package:
 
@@ -11,7 +11,7 @@ OS-specific, and they all live behind THIS package:
 This module picks the right backend for the current OS at import time and
 re-exports a single, stable, function-level API:
 
-    from scrollsnap import platform
+    from snagstuff import platform
     platform.list_windows()
     platform.capture_window(window_id)
     platform.copy_png_to_clipboard(png_bytes)

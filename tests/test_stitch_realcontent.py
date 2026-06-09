@@ -37,7 +37,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from scrollsnap.stitch.stitcher import ScrollStitcher, StitchConfig
+from snagstuff.stitch.stitcher import ScrollStitcher, StitchConfig
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VERIFY_DIR = os.path.join(REPO_ROOT, "verification")
@@ -48,7 +48,7 @@ VERIFY_DIR = os.path.join(REPO_ROOT, "verification")
 # --------------------------------------------------------------------------- #
 
 _LOREM = (
-    "scrollsnap stitches a tall window into one image by measuring how far the "
+    "SnagStuff stitches a tall window into one image by measuring how far the "
     "content moved between frames using normalized cross correlation and then "
     "appending only the genuinely new rows so nothing is ever doubled or lost "
     "the sticky header at the top is detected and painted exactly once while the "
@@ -155,7 +155,7 @@ def make_real_header(width: int = 900, height: int = 96) -> np.ndarray:
     img = Image.new("RGB", (width, height), (34, 36, 44))
     d = ImageDraw.Draw(img)
     f = _font(22)
-    d.text((20, height // 2 - 14), "ScrollSnap — Document Viewer", fill=(235, 235, 240),
+    d.text((20, height // 2 - 14), "SnagStuff — Document Viewer", fill=(235, 235, 240),
            font=f)
     for i, x in enumerate(range(width - 360, width - 40, 110)):
         d.rounded_rectangle([x, 22, x + 96, height - 24], radius=8,
@@ -330,7 +330,7 @@ def test_real_content_stitch_near_pixel_perfect():
 
 
 if __name__ == "__main__":
-    print("ScrollSnap REAL-CONTENT stitch verification")
+    print("SnagStuff REAL-CONTENT stitch verification")
     print("=" * 60)
     m = _run()
     for k, v in m.items():

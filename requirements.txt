@@ -1,4 +1,4 @@
-# ScrollSnap Desktop — runtime dependencies (cross-platform: macOS + Windows)
+# SnagStuff Desktop — runtime dependencies (cross-platform: macOS + Windows)
 # Python 3.11+ recommended.
 #
 # OS-specific packages use PEP 508 environment markers so each platform only

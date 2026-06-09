@@ -1,5 +1,5 @@
 @echo off
-REM ScrollSnap Desktop launcher (Windows). Creates the venv on first run, then launches.
+REM SnagStuff Desktop launcher (Windows). Creates the venv on first run, then launches.
 setlocal
 cd /d "%~dp0"
 
@@ -13,5 +13,5 @@ if not exist "%VENV%\Scripts\python.exe" (
   "%VENV%\Scripts\python.exe" -m pip install -r requirements.txt
 )
 
-"%VENV%\Scripts\python.exe" -m scrollsnap
+"%VENV%\Scripts\python.exe" -m snagstuff
 endlocal

@@ -60,11 +60,11 @@ except Exception:  # pragma: no cover
 # --------------------------------------------------------------------------- #
 
 PERMISSION_INSTRUCTIONS = (
-    "ScrollSnap needs macOS Screen Recording permission to capture the screen.\n\n"
+    "SnagStuff needs macOS Screen Recording permission to capture the screen.\n\n"
     "Open  System Settings → Privacy & Security → Screen Recording,\n"
-    "and enable the toggle for the app running ScrollSnap — that is your\n"
+    "and enable the toggle for the app running SnagStuff — that is your\n"
     "Terminal app (Terminal, iTerm, Warp) or the Python host. You may need to\n"
-    "quit and relaunch that app (and ScrollSnap) for the change to take effect."
+    "quit and relaunch that app (and SnagStuff) for the change to take effect."
 )
 
 
@@ -88,7 +88,7 @@ def has_screen_recording_permission() -> Optional[bool]:
     try:  # pragma: no cover
         wins = list_windows()
         named_other = [
-            w for w in wins if w.title and w.owner not in ("", "ScrollSnap", "Python")
+            w for w in wins if w.title and w.owner not in ("", "SnagStuff", "Python")
         ]
         return len(named_other) > 0
     except Exception:

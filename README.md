@@ -1,4 +1,6 @@
-# ScrollSnap Desktop
+# SnagStuff Desktop
+
+A free, open-source Snagit alternative for any app — scrolling screen capture on macOS and Windows, 100% local.
 
 A **local, cross-platform** (macOS + Windows) screen-capture app — a Snagit
 replacement for **any** application, not just web pages. Runs entirely on your
@@ -29,7 +31,7 @@ exposes no scroll-height to query, so the overlap is measured, not assumed).
   undo/redo. Export **bakes annotations into the PNG at native resolution**.
 - **Output** — copy to clipboard as an image (NSPasteboard on macOS,
   `win32clipboard` CF_DIB on Windows) and/or save a timestamped
-  `scrollsnap-YYYYMMDD-HHMMSS.png` to a configurable folder.
+  `snagstuff-YYYYMMDD-HHMMSS.png` to a configurable folder.
 - **Global hotkeys** (see below).
 
 ## The scrolling-stitch algorithm (the core)
@@ -54,11 +56,11 @@ This is proven by a simulation harness (below) — not a naive end-to-end paste.
 
 ## Platform support
 
-ScrollSnap runs on **macOS** and **Windows**. The core (scrolling-stitch engine,
+SnagStuff runs on **macOS** and **Windows**. The core (scrolling-stitch engine,
 region/full-screen grabs via `mss`, the editor, hotkeys, auto-scroll) is shared;
 only window enumeration/capture, the image clipboard, and the permission
 preflight are OS-specific, and they all sit behind a single abstraction
-(`scrollsnap/platform/`). The package also imports on **Linux** as a graceful
+(`snagstuff/platform/`). The package also imports on **Linux** as a graceful
 fallback (OS-specific features report "unavailable").
 
 | Feature                         | macOS                         | Windows                          | Linux (fallback) |
@@ -81,7 +83,7 @@ fallback (OS-specific features report "unavailable").
 ### macOS
 
 ```bash
-cd ~/Projects/scrollsnap-desktop
+cd /path/to/snagstuff-desktop
 
 # one-shot: creates .venv, installs deps, launches
 ./run.sh
@@ -90,7 +92,7 @@ cd ~/Projects/scrollsnap-desktop
 ### Windows
 
 ```bat
-cd %USERPROFILE%\Projects\scrollsnap-desktop
+cd \path\to\snagstuff-desktop
 
 REM one-shot: creates .venv, installs deps, launches
 run.bat
@@ -107,22 +109,22 @@ source .venv/bin/activate
 
 pip install --upgrade pip
 pip install -r requirements.txt      # installs only the deps for your OS
-python -m scrollsnap
+python -m snagstuff
 ```
 
 `requirements.txt` uses environment markers, so `pyobjc*` installs only on macOS
-and `pywin32` only on Windows. The save folder defaults to `~/Pictures/ScrollSnap`
+and `pywin32` only on Windows. The save folder defaults to `~/Pictures/SnagStuff`
 (created on first run) and is configurable in the app.
 
 ## macOS permissions (required)
 
-ScrollSnap needs **Screen Recording** permission to grab the screen. The app
+SnagStuff needs **Screen Recording** permission to grab the screen. The app
 detects when it's missing and shows instructions in the main window.
 
 1. **System Settings → Privacy & Security → Screen Recording**
-2. Enable the toggle for the app that runs ScrollSnap — your **terminal**
+2. Enable the toggle for the app that runs SnagStuff — your **terminal**
    (Terminal / iTerm / Warp) or the **Python** host.
-3. **Quit and relaunch** that terminal (and ScrollSnap) for it to take effect.
+3. **Quit and relaunch** that terminal (and SnagStuff) for it to take effect.
 
 For **global hotkeys** and **auto-scroll** (synthetic input) you also need:
 
@@ -154,7 +156,7 @@ On macOS the modifier is **⌘** (chosen to avoid the system screenshot shortcut
 | Scrolling capture (auto)   | `⌘ ⇧ 8`  | `Ctrl ⇧ 8`      |
 | Stop a manual/auto capture | `⌘ ⇧ 9`  | `Ctrl ⇧ 9`      |
 
-They're stored in `~/.config/scrollsnap-desktop/config.json` and can be edited
+They're stored in `~/.config/snagstuff-desktop/config.json` and can be edited
 there.
 
 ## Verifying the stitch quality (no live screen needed)
@@ -196,7 +198,7 @@ set QT_QPA_PLATFORM=offscreen && .venv\Scripts\python -m pytest tests\ -q
 
 - **Synthetic auto-scroll may not work in every app.** Some apps, VMs, or remote
   sessions ignore injected scroll-wheel events. **Use Manual / panoramic mode**:
-  you scroll, ScrollSnap stitches.
+  you scroll, SnagStuff stitches.
 - **Cannot capture DRM / secure windows** (e.g. some DRM video, certain password
   fields). The OS returns a blank/black frame; the app warns instead of
   producing a corrupt image.
@@ -218,8 +220,8 @@ tools are pluggable so these can be added.
 ## Project layout
 
 ```
-scrollsnap/
-  app.py               entry point (python -m scrollsnap)
+snagstuff/
+  app.py               entry point (python -m snagstuff)
   config.py            local JSON settings (save dir, OS-aware hotkeys, retina)
   imageutil.py         ndarray <-> QImage <-> PNG helpers
   stitch/stitcher.py   ⭐ the scrolling-capture stitch engine (OS-independent)
