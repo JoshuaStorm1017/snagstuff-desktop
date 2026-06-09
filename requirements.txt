@@ -1,5 +1,8 @@
-# ScrollSnap Desktop — runtime dependencies (macOS-first)
+# ScrollSnap Desktop — runtime dependencies (cross-platform: macOS + Windows)
 # Python 3.11+ recommended.
+#
+# OS-specific packages use PEP 508 environment markers so each platform only
+# installs what it needs:  ; sys_platform == "darwin"  /  == "win32"
 
 # GUI toolkit (transparent overlay, editor canvas, menu-bar presence)
 PySide6==6.7.2
@@ -23,3 +26,9 @@ pyautogui==0.9.54
 pyobjc-core==10.3.1 ; sys_platform == "darwin"
 pyobjc-framework-Cocoa==10.3.1 ; sys_platform == "darwin"
 pyobjc-framework-Quartz==10.3.1 ; sys_platform == "darwin"
+
+# Windows-native window enumeration (win32gui/EnumWindows), per-window capture
+# (PrintWindow via win32ui/GDI), and image clipboard (win32clipboard, CF_DIB).
+# pywin32 ships the win32gui/win32ui/win32con/win32clipboard/win32process
+# modules. Installs only on Windows.
+pywin32==306 ; sys_platform == "win32"

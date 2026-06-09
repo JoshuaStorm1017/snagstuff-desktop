@@ -4,12 +4,18 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from dataclasses import dataclass, asdict, field
 from pathlib import Path
 from typing import Dict
 
 CONFIG_DIR = Path.home() / ".config" / "scrollsnap-desktop"
 CONFIG_PATH = CONFIG_DIR / "config.json"
+
+# On Windows/Linux there is no <cmd> key; pynput uses <ctrl> there. The pynput
+# hotkey grammar is otherwise identical across OSes, so we only swap the
+# modifier when building defaults.
+_PRIMARY_MOD = "<cmd>" if sys.platform == "darwin" else "<ctrl>"
 
 
 def _default_save_dir() -> str:
@@ -19,14 +25,16 @@ def _default_save_dir() -> str:
 
 @dataclass
 class HotkeyConfig:
-    # macOS-friendly defaults that do NOT clash with the system screenshot
-    # shortcuts cmd+shift+3 / 4 / 5. We use cmd+shift+ a different letter set.
-    region: str = "<cmd>+<shift>+2"
-    window: str = "<cmd>+<shift>+6"
-    fullscreen: str = "<cmd>+<shift>+7"
-    scrolling: str = "<cmd>+<shift>+8"
+    # macOS defaults use <cmd>+<shift>+… (a different number set than the system
+    # screenshot shortcuts cmd+shift+3/4/5). Windows/Linux use <ctrl>+<shift>+…
+    # (chosen to avoid the Win+Shift+S Snipping Tool shortcut). The modifier is
+    # selected at class-definition time for the host OS.
+    region: str = f"{_PRIMARY_MOD}+<shift>+2"
+    window: str = f"{_PRIMARY_MOD}+<shift>+6"
+    fullscreen: str = f"{_PRIMARY_MOD}+<shift>+7"
+    scrolling: str = f"{_PRIMARY_MOD}+<shift>+8"
     # press during a manual/panoramic scroll capture to stop:
-    stop_capture: str = "<cmd>+<shift>+9"
+    stop_capture: str = f"{_PRIMARY_MOD}+<shift>+9"
 
 
 @dataclass

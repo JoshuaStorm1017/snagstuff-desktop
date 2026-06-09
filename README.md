@@ -1,8 +1,8 @@
 # ScrollSnap Desktop
 
-A **local, macOS-first** screen-capture app — a Snagit replacement for **any**
-application, not just web pages. Runs entirely on your machine: no servers, no
-accounts, no telemetry.
+A **local, cross-platform** (macOS + Windows) screen-capture app — a Snagit
+replacement for **any** application, not just web pages. Runs entirely on your
+machine: no servers, no accounts, no telemetry.
 
 The headline feature is **scrolling capture of any window** (browser, Excel,
 Slack, a PDF, a long native list) stitched into one tall image — done the way
@@ -21,13 +21,15 @@ exposes no scroll-height to query, so the overlap is measured, not assumed).
   for apps where synthetic scroll doesn't work.
 - **Region capture** — transparent full-screen overlay, drag a rectangle with a
   live `W × H` readout and a magnifier loupe; `Esc` cancels.
-- **Window capture** — pick from a list of on-screen windows (Quartz).
+- **Window capture** — pick from a list of on-screen windows (Quartz on macOS,
+  win32 `PrintWindow` on Windows — which can grab even occluded windows).
 - **Full-screen capture** — capture a display (multi-monitor aware).
 - **Annotation editor** — arrow, box, ellipse, line, text, auto-numbered step
   badges, highlight, blur/pixelate redaction, crop, color + stroke, select/move,
   undo/redo. Export **bakes annotations into the PNG at native resolution**.
-- **Output** — copy to clipboard as PNG (via NSPasteboard) and/or save a
-  timestamped `scrollsnap-YYYYMMDD-HHMMSS.png` to a configurable folder.
+- **Output** — copy to clipboard as an image (NSPasteboard on macOS,
+  `win32clipboard` CF_DIB on Windows) and/or save a timestamped
+  `scrollsnap-YYYYMMDD-HHMMSS.png` to a configurable folder.
 - **Global hotkeys** (see below).
 
 ## The scrolling-stitch algorithm (the core)
@@ -50,13 +52,33 @@ band from the bottom of the previous frame against the next frame, refined to
 
 This is proven by a simulation harness (below) — not a naive end-to-end paste.
 
-## Requirements
+## Platform support
 
-- **macOS** (Apple Silicon or Intel). Core logic is cross-platform, but window
-  capture, the image clipboard, and Retina scale use mac-native APIs.
+ScrollSnap runs on **macOS** and **Windows**. The core (scrolling-stitch engine,
+region/full-screen grabs via `mss`, the editor, hotkeys, auto-scroll) is shared;
+only window enumeration/capture, the image clipboard, and the permission
+preflight are OS-specific, and they all sit behind a single abstraction
+(`scrollsnap/platform/`). The package also imports on **Linux** as a graceful
+fallback (OS-specific features report "unavailable").
+
+| Feature                         | macOS                         | Windows                          | Linux (fallback) |
+| ------------------------------- | ----------------------------- | -------------------------------- | ---------------- |
+| ⭐ Scrolling stitch (auto+manual) | ✅                            | ✅                               | ✅ (engine)      |
+| Region capture                  | ✅ (mss)                       | ✅ (mss)                          | ✅ (mss)         |
+| Full-screen capture             | ✅ (mss)                       | ✅ (mss)                          | ✅ (mss)         |
+| Window enumeration + capture    | ✅ Quartz                      | ✅ win32 `PrintWindow`            | ❌ → use Region  |
+| Image clipboard (copy)          | ✅ NSPasteboard                | ✅ `win32clipboard` (CF_DIB)      | ❌ → use Save    |
+| Global hotkeys / auto-scroll    | ✅ (needs perms, below)        | ✅                               | ⚠ depends        |
+| Screen-recording permission     | required (preflight + guide)  | not applicable (no-op)           | not applicable   |
+
+> **Backend selection is automatic** at import: `darwin` → `platform/macos.py`,
+> `win32` → `platform/windows.py`, otherwise `platform/base.py`.
+
 - **Python 3.11+** recommended (3.9+ works).
 
 ## Install & run
+
+### macOS
 
 ```bash
 cd ~/Projects/scrollsnap-desktop
@@ -65,18 +87,32 @@ cd ~/Projects/scrollsnap-desktop
 ./run.sh
 ```
 
-…or manually:
+### Windows
+
+```bat
+cd %USERPROFILE%\Projects\scrollsnap-desktop
+
+REM one-shot: creates .venv, installs deps, launches
+run.bat
+```
+
+### Manual (either OS)
 
 ```bash
 python3 -m venv .venv
+# macOS / Linux:
 source .venv/bin/activate
+# Windows (PowerShell): .venv\Scripts\Activate.ps1
+#         (cmd.exe):    .venv\Scripts\activate.bat
+
 pip install --upgrade pip
-pip install -r requirements.txt
+pip install -r requirements.txt      # installs only the deps for your OS
 python -m scrollsnap
 ```
 
-The save folder defaults to `~/Pictures/ScrollSnap` (created on first run) and is
-configurable in the app.
+`requirements.txt` uses environment markers, so `pyobjc*` installs only on macOS
+and `pywin32` only on Windows. The save folder defaults to `~/Pictures/ScrollSnap`
+(created on first run) and is configurable in the app.
 
 ## macOS permissions (required)
 
@@ -97,39 +133,64 @@ Without Accessibility/Input Monitoring, the app still runs — hotkeys and
 auto-scroll just won't fire (use the on-screen buttons and **Manual** scroll
 mode).
 
+## Windows permissions
+
+Windows has **no per-app screen-recording permission gate**, so there's nothing
+to enable — capture, window enumeration, clipboard, hotkeys and auto-scroll work
+out of the box. (Some hardened/secure surfaces still return black; see
+limitations.)
+
 ## Hotkeys (defaults)
 
-Chosen to avoid clashing with the macOS screenshot shortcuts ⌘⇧3 / ⌘⇧4 / ⌘⇧5.
+On macOS the modifier is **⌘** (chosen to avoid the system screenshot shortcuts
+⌘⇧3 / ⌘⇧4 / ⌘⇧5). On **Windows/Linux** the same bindings use **Ctrl** instead of
+⌘ (e.g. `Ctrl ⇧ 2`), chosen to avoid the Win+Shift+S Snipping Tool shortcut.
 
-| Action                     | Default        |
-| -------------------------- | -------------- |
-| Region capture             | `⌘ ⇧ 2`        |
-| Window capture             | `⌘ ⇧ 6`        |
-| Full-screen capture        | `⌘ ⇧ 7`        |
-| Scrolling capture (auto)   | `⌘ ⇧ 8`        |
-| Stop a manual/auto capture | `⌘ ⇧ 9`        |
+| Action                     | macOS    | Windows / Linux |
+| -------------------------- | -------- | --------------- |
+| Region capture             | `⌘ ⇧ 2`  | `Ctrl ⇧ 2`      |
+| Window capture             | `⌘ ⇧ 6`  | `Ctrl ⇧ 6`      |
+| Full-screen capture        | `⌘ ⇧ 7`  | `Ctrl ⇧ 7`      |
+| Scrolling capture (auto)   | `⌘ ⇧ 8`  | `Ctrl ⇧ 8`      |
+| Stop a manual/auto capture | `⌘ ⇧ 9`  | `Ctrl ⇧ 9`      |
 
 They're stored in `~/.config/scrollsnap-desktop/config.json` and can be edited
 there.
 
 ## Verifying the stitch quality (no live screen needed)
 
-The scroll-capture quality is proven by a **simulation harness** that generates
-synthetic scrolling frames from a tall, vertically-unique test page — at uniform,
-variable-momentum, sub-pixel, and large step sizes, each with a fixed sticky
-header band — runs the **real** offset-detection + stitch, and asserts the
-reconstruction matches the original (correct height, header painted once, no
-doubled rows, no gaps).
+The scroll-capture quality is proven by **two** harnesses that run the **real**
+`stitcher.py` (the exact code the app ships) and never tell it the scroll offsets
+— it must recover them by correlation:
+
+1. **Simulation harness** (`tests/test_stitch_simulation.py`) — synthetic
+   vertically-unique frames at uniform, variable-momentum, sub-pixel, and large
+   step sizes, each with a fixed sticky header. Asserts correct height, header
+   painted once, no doubled rows, no gaps.
+2. **Real-content harness** (`tests/test_stitch_realcontent.py`) — a tall,
+   *rendered* two-column document (actual text, headings, rules, figure blocks)
+   plus a fixed toolbar band, sliced into overlapping frames at variable step
+   sizes. Runs the stitcher, reconstructs, and asserts near-pixel-perfect match
+   (header detected 96/96, height error ≈ 0.02%, the alignment minimum is sharp
+   — best-offset diff ≈ 2.3 vs ≈ 15.6 one row off, proving no doubling). It
+   **saves the stitched PNG to `verification/`** so you can eyeball it:
+   - `verification/stitched_real.png` — the assembled tall image.
+   - `verification/stitched_real_sidebyside.png` — original page next to the
+     reconstruction.
 
 ```bash
+# macOS / Linux
 .venv/bin/python tests/test_stitch_simulation.py
-# or the whole suite:
+.venv/bin/python tests/test_stitch_realcontent.py
+# whole suite, headless:
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest tests/ -q
 ```
 
-Representative passing output (all scenarios): detected header 88/88,
-`reached_bottom: True`, height error ≤ 0.03%, `row_match_ratio` 0.96–1.00,
-`dup_header_found: False`.
+```bat
+REM Windows
+.venv\Scripts\python tests\test_stitch_realcontent.py
+set QT_QPA_PLATFORM=offscreen && .venv\Scripts\python -m pytest tests\ -q
+```
 
 ## Known limitations
 
@@ -143,28 +204,34 @@ Representative passing output (all scenarios): detected header 88/88,
   can outrun the capture; increase the frame delay / decrease the scroll step in
   Settings, or use Manual mode.
 - **Headless verification.** The GUI and live screen capture can't be exercised
-  on a headless CI box; they rest on the simulation harness + offscreen
-  widget-construction tests. Real-world capture should be QA'd on a Mac.
+  on a headless CI box; they rest on the simulation + real-content harnesses and
+  offscreen widget-construction tests. **Live capture must be QA'd on the real
+  OS** — the macOS Quartz/NSPasteboard paths on a Mac, and the Windows
+  win32/PrintWindow/clipboard paths on a real Windows box.
 
 ## Out of scope (v1) — architected for later
 
 Video/screen recording, GIF export, OCR / grab-text, AI features, templates,
-cloud sharing, Windows/Linux polish. Capture modes and editor tools are pluggable
-so these can be added.
+cloud sharing, Linux window-capture/clipboard parity. Capture modes and editor
+tools are pluggable so these can be added.
 
 ## Project layout
 
 ```
 scrollsnap/
   app.py               entry point (python -m scrollsnap)
-  config.py            local JSON settings (save dir, hotkeys, retina mode)
+  config.py            local JSON settings (save dir, OS-aware hotkeys, retina)
   imageutil.py         ndarray <-> QImage <-> PNG helpers
-  stitch/stitcher.py   ⭐ the scrolling-capture stitch engine
+  stitch/stitcher.py   ⭐ the scrolling-capture stitch engine (OS-independent)
   capture/
     screen.py          mss full/region grabs + monitor enumeration + DPI scale
     scrolling.py       auto + manual scroll-capture orchestration
-    inputs.py          pyautogui scroll + mss grab backends
-  platform/macos.py    Quartz window list/capture, permission, NSPasteboard
+    inputs.py          pyautogui scroll + mss grab backends (cross-platform)
+  platform/            ⭐ cross-platform OS abstraction
+    __init__.py        selects backend by OS; stable function-level API
+    macos.py           Quartz window list/capture, permission, NSPasteboard
+    windows.py         win32 EnumWindows + PrintWindow capture, win32clipboard
+    base.py            shared WindowInfo + graceful no-op fallback (Linux)
   editor/
     items.py           annotation primitives (draw + bake)
     editor.py          interactive canvas + native-resolution export
@@ -174,9 +241,14 @@ scrollsnap/
     editor_window.py   editor toolbar + copy/save
     hotkeys.py         global hotkeys (pynput) -> Qt signals
 tests/
-  test_stitch_simulation.py    ⭐ proves the stitch algorithm
+  test_stitch_simulation.py    ⭐ proves the stitch algorithm (synthetic)
+  test_stitch_realcontent.py   ⭐ real rendered-document stitch + saved PNG
   test_scroll_orchestration.py auto + manual capture engine (synthetic I/O)
   test_editor_export.py        native-resolution annotation bake
+verification/
+  stitched_real.png            saved real-content stitch (eyeball evidence)
+  stitched_real_sidebyside.png original vs. reconstruction
 requirements.txt
-run.sh
+run.sh                 macOS launcher
+run.bat                Windows launcher
 ```

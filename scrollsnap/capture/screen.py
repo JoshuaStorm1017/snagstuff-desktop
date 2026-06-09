@@ -78,22 +78,13 @@ def grab_monitor(monitor_index: int) -> Optional[np.ndarray]:
 
 
 def detect_scale(monitor_index: int = 1) -> float:
-    """Device-pixel scale of a display (2.0 on Retina). Best-effort.
+    """Device-pixel scale of a display (2.0 on mac Retina, 1.5 at Windows 150%).
 
-    mss reports physical pixels; comparing to the logical size from Quartz (if
-    available) yields the scale. Falls back to 1.0.
+    Best-effort and cross-platform: delegates to the active platform backend
+    (Quartz on macOS, DPI on Windows). Falls back to 1.0 when unknown.
     """
     try:
-        from ..platform.macos import IS_MAC
-        if not IS_MAC:
-            return 1.0
-        import Quartz  # type: ignore
-        main = Quartz.CGMainDisplayID()
-        mode = Quartz.CGDisplayCopyDisplayMode(main)
-        px_w = Quartz.CGDisplayModeGetPixelWidth(mode)
-        pt_w = Quartz.CGDisplayModeGetWidth(mode)
-        if pt_w:
-            return float(px_w) / float(pt_w)
+        from .. import platform as platform_glue
+        return platform_glue.detect_scale(monitor_index)
     except Exception:
-        pass
-    return 1.0
+        return 1.0

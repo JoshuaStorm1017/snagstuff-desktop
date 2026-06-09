@@ -39,7 +39,7 @@ from ..capture.scrolling import (
 )
 from ..capture.inputs import default_grab, default_scroll
 from ..imageutil import ndarray_to_qimage, rgba_to_rgb
-from ..platform import macos
+from .. import platform as osglue
 from .overlay import RegionOverlay
 from .editor_window import EditorWindow
 
@@ -214,14 +214,14 @@ class MainWindow(QMainWindow):
     # ---- permission -------------------------------------------------------
 
     def _check_permission(self):
-        ok = macos.has_screen_recording_permission()
+        ok = osglue.has_screen_recording_permission()
         if ok is False:
             self._perm_label.setText(
                 "⚠ Screen Recording permission appears DISABLED.\n"
-                + macos.PERMISSION_INSTRUCTIONS
+                + osglue.PERMISSION_INSTRUCTIONS
             )
-            macos.request_screen_recording_permission()
-        elif ok is None and macos.IS_MAC:
+            osglue.request_screen_recording_permission()
+        elif ok is None and osglue.IS_MAC:
             self._perm_label.setText(
                 "Could not verify Screen Recording permission. If captures are "
                 "blank, enable it in System Settings → Privacy & Security."
@@ -277,12 +277,13 @@ class MainWindow(QMainWindow):
         self._open_editor(arr)
 
     def capture_window(self):
-        wins = macos.list_windows()
+        wins = osglue.list_windows()
         if not wins:
             QMessageBox.information(
                 self, "Window capture",
-                "Window enumeration needs macOS + pyobjc (Quartz). On this "
-                "platform, use Region or Full-Screen capture.",
+                "Window enumeration isn't available on this platform "
+                "(needs macOS + pyobjc, or Windows + pywin32). Use Region or "
+                "Full-Screen capture instead.",
             )
             return
         labels = [w.label for w in wins]
@@ -292,7 +293,7 @@ class MainWindow(QMainWindow):
         if not ok:
             return
         win = wins[labels.index(choice)]
-        arr = macos.capture_window(win.window_id)
+        arr = osglue.capture_window(win.window_id)
         self._open_editor(arr)
 
     # ---- scrolling capture ------------------------------------------------

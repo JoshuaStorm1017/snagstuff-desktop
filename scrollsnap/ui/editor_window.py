@@ -29,7 +29,7 @@ from ..config import AppConfig
 from ..editor.editor import EditorCanvas
 from ..editor.items import Tool
 from ..imageutil import encode_png, qimage_to_ndarray
-from ..platform import macos
+from .. import platform as osglue
 
 
 _TOOLS = [
@@ -159,13 +159,13 @@ class EditorWindow(QMainWindow):
     def _copy(self) -> None:
         arr = self._baked_ndarray()
         png = encode_png(arr)
-        if macos.copy_png_to_clipboard(png):
+        if osglue.copy_png_to_clipboard(png):
             self._status.setText("Copied to clipboard.")
         else:
             QMessageBox.information(
                 self, "Clipboard",
-                "Image clipboard needs macOS + pyobjc. Use Save instead on this "
-                "platform.",
+                "Image clipboard isn't available on this platform (needs macOS "
+                "+ pyobjc, or Windows + pywin32). Use Save instead.",
             )
 
     def _timestamp_name(self) -> str:

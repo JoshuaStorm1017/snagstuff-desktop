@@ -10,10 +10,12 @@ import-time failure.
 from __future__ import annotations
 
 import sys
-from dataclasses import dataclass
 from typing import List, Optional
 
 import numpy as np
+
+# Shared, OS-agnostic window descriptor (identical type across all backends).
+from .base import WindowInfo  # noqa: F401  (re-exported for back-compat)
 
 IS_MAC = sys.platform == "darwin"
 
@@ -105,23 +107,6 @@ def request_screen_recording_permission() -> None:
 # --------------------------------------------------------------------------- #
 # Window enumeration & capture (Quartz)
 # --------------------------------------------------------------------------- #
-
-@dataclass
-class WindowInfo:
-    window_id: int
-    owner: str
-    title: str
-    x: int
-    y: int
-    width: int
-    height: int
-    layer: int
-
-    @property
-    def label(self) -> str:
-        t = self.title.strip() or "(untitled)"
-        return f"{self.owner} — {t}  [{self.width}×{self.height}]"
-
 
 def list_windows() -> List[WindowInfo]:
     """On-screen windows, front-to-back, excluding desktop chrome."""
@@ -240,3 +225,27 @@ def copy_png_to_clipboard(png_bytes: bytes) -> bool:
         return bool(ok)
     except Exception:
         return False
+
+
+# --------------------------------------------------------------------------- #
+# Device-pixel scale (Retina)
+# --------------------------------------------------------------------------- #
+
+def detect_scale(monitor_index: int = 1) -> float:
+    """Device-pixel scale of the main display (2.0 on Retina). 1.0 fallback.
+
+    Quartz reports both the physical (pixel) and logical (point) width of the
+    current display mode; their ratio is the backing-scale factor.
+    """
+    if not IS_MAC or not _HAVE_QUARTZ:
+        return 1.0
+    try:  # pragma: no cover - platform dependent
+        main = Quartz.CGMainDisplayID()
+        mode = Quartz.CGDisplayCopyDisplayMode(main)
+        px_w = Quartz.CGDisplayModeGetPixelWidth(mode)
+        pt_w = Quartz.CGDisplayModeGetWidth(mode)
+        if pt_w:
+            return float(px_w) / float(pt_w)
+    except Exception:
+        pass
+    return 1.0

@@ -3,6 +3,8 @@ __pycache__/
 *.pyc
 *.png
 !assets/*.png
+# Keep the committed stitch-verification images (eyeball evidence).
+!verification/*.png
 .DS_Store
 build/
 dist/
